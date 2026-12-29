@@ -85,7 +85,8 @@ class SumoLogicConnector(BaseConnector):
                     access_id,
                     access_key,
                     endpoint=api_endpoint,
-                    cookieFile=self.get_phantom_home() + "/apps/sumologic_8e235e70-57eb-4292-9b7c-6cc44847d837/cookies.txt",
+                    cookieFile=self.get_phantom_home()
+                    + "/apps/sumologic_8e235e70-57eb-4292-9b7c-6cc44847d837/cookies.txt",
                 )
             else:
                 self._sumo = sumologic.SumoLogic(
@@ -113,7 +114,11 @@ class SumoLogicConnector(BaseConnector):
             self.debug_print(f"Status: {status}")
 
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, "Could not find the specified job.  It may have been deleted by Sumo Logic.", e)
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Could not find the specified job.  It may have been deleted by Sumo Logic.",
+                e,
+            )
 
         self.save_progress(f"deleted search job: {search_id}")
         return action_result.set_status(phantom.APP_SUCCESS)
@@ -130,7 +135,11 @@ class SumoLogicConnector(BaseConnector):
             status = self._sumo.search_job_status(search_job)
 
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, "Could not find the specified job.  It may have been deleted by Sumo Logic.", e)
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                "Could not find the specified job.  It may have been deleted by Sumo Logic.",
+                e,
+            )
 
         self.save_progress(SUMOLOGIC_PROG_POLLING_JOB)
 
@@ -140,7 +149,9 @@ class SumoLogicConnector(BaseConnector):
             try:
                 response = self._sumo.search_job_messages(search_job, 10000)
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, "The specified job could not be retreived.", e)
+                return action_result.set_status(
+                    phantom.APP_ERROR, "The specified job could not be retreived.", e
+                )
 
             action_result.add_data(response)
             action_result.add_data({"search_id": search_job["id"]})
@@ -175,7 +186,9 @@ class SumoLogicConnector(BaseConnector):
         while status["state"] != "DONE GATHERING RESULTS":
             # App error when the state changes to cancelled
             if status["state"] == "CANCELLED":
-                action_result.set_status(phantom.APP_ERROR, "Search Job was cancelled before finishing")
+                action_result.set_status(
+                    phantom.APP_ERROR, "Search Job was cancelled before finishing"
+                )
                 return status
 
             if status["state"] == "PAUSED" or status["state"] == "FORCE PAUSED":
@@ -207,7 +220,9 @@ class SumoLogicConnector(BaseConnector):
 
         # Convert to milliseconds if not already
         if from_time == 0 or to_time == 0:
-            return action_result.set_status(phantom.APP_ERROR, "Time range cannot start or end with zero")
+            return action_result.set_status(
+                phantom.APP_ERROR, "Time range cannot start or end with zero"
+            )
 
         from_time = self._to_milliseconds(int(from_time))
         to_time = self._to_milliseconds(int(to_time))
@@ -219,7 +234,11 @@ class SumoLogicConnector(BaseConnector):
         try:
             search_job = self._sumo.search_job(search_string, str(from_time), str(to_time))
         except Exception as e:
-            return action_result.set_status(phantom.APP_ERROR, f"Could not create the job with {search_string} {from_time} {to_time}", e)
+            return action_result.set_status(
+                phantom.APP_ERROR,
+                f"Could not create the job with {search_string} {from_time} {to_time}",
+                e,
+            )
 
         status = self._sumo.search_job_status(search_job)
 
@@ -232,12 +251,16 @@ class SumoLogicConnector(BaseConnector):
                 if resp_type == "messages":
                     response = self._sumo.search_job_messages(search_job, limit=limit)
 
-                    action_result.set_summary({"total_objects": len(response["messages"]), "search_id": search_job["id"]})
+                    action_result.set_summary(
+                        {"total_objects": len(response["messages"]), "search_id": search_job["id"]}
+                    )
 
                 elif resp_type == "records":
                     response = self._sumo.search_job_records(search_job, limit=limit)
 
-                    action_result.set_summary({"total_objects": len(response["records"]), "search_id": search_job["id"]})
+                    action_result.set_summary(
+                        {"total_objects": len(response["records"]), "search_id": search_job["id"]}
+                    )
             except Exception:
                 message = "The specified job could not be retrieved. \
                     If the response type was 'records', make sure that the query supplied is an aggregation query."
@@ -279,7 +302,13 @@ class SumoLogicConnector(BaseConnector):
         try:
             if config.get("search_by_receipt_time", False):
                 # sumo.search_job doesn't have a byReceiptTime parameter. Just replicate search_job function here.
-                params = {"query": query, "from": int(from_time), "to": int(to_time), "timeZone": "UTC", "byReceiptTime": True}
+                params = {
+                    "query": query,
+                    "from": int(from_time),
+                    "to": int(to_time),
+                    "timeZone": "UTC",
+                    "byReceiptTime": True,
+                }
                 r = self._sumo.post("/search/jobs", params)
                 search_job = json.loads(r.text)
             else:
@@ -300,11 +329,15 @@ class SumoLogicConnector(BaseConnector):
                 elif job_type == "records":
                     response = self._sumo.search_job_records(search_job, limit=limit)
                 else:
-                    return action_result.set_status(phantom.APP_ERROR, f"Invalid job type: {job_type}")
+                    return action_result.set_status(
+                        phantom.APP_ERROR, f"Invalid job type: {job_type}"
+                    )
 
                 try:
                     if config.get("delete_job_when_finished", False):
-                        self.save_progress("Success with search job ({}). Deleting".format(search_job["id"]))
+                        self.save_progress(
+                            "Success with search job ({}). Deleting".format(search_job["id"])
+                        )
                         self._sumo.delete("/search/jobs/{}".format(search_job["id"]))
                 except Exception as e:
                     self.save_progress("Error deleting search job. Continuing: " + str(e))
@@ -312,7 +345,9 @@ class SumoLogicConnector(BaseConnector):
             except Exception:
                 try:
                     if config.get("delete_job_when_finished", False):
-                        self.save_progress("Error with search job ({}). Deleting".format(search_job["id"]))
+                        self.save_progress(
+                            "Error with search job ({}). Deleting".format(search_job["id"])
+                        )
                         self._sumo.delete("/search/jobs/{}".format(search_job["id"]))
                 except Exception as e:
                     self.save_progress("Error deleting search job: " + str(e))
@@ -321,10 +356,17 @@ class SumoLogicConnector(BaseConnector):
 
         else:  # Job Status is something other than DONE GATHERING RESULTS
             try:
-                self.save_progress("Search job ({}) not completed, returning: {}".format(search_job["id"], status["state"]))
+                self.save_progress(
+                    "Search job ({}) not completed, returning: {}".format(
+                        search_job["id"], status["state"]
+                    )
+                )
                 return action_result.get_status()
             except Exception as e:
-                return action_result.set_status(phantom.APP_ERROR, f"Error occurred while fetching the search job details. Error: {e!s}")
+                return action_result.set_status(
+                    phantom.APP_ERROR,
+                    f"Error occurred while fetching the search job details. Error: {e!s}",
+                )
 
         self.save_progress("Processing response")
 

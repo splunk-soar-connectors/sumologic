@@ -132,7 +132,9 @@ def message_parser(response, query):
         cef = {}
         cef_types = {}
 
-        container_json["name"] = "Container created on {}".format(datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%SZ"))
+        container_json["name"] = "Container created on {}".format(
+            datetime.datetime.now().strftime("%Y-%m-%dT%H:%M:%SZ")
+        )
         container_json["description"] = "Sumologic Ingestion"
 
         info = it["map"]
