@@ -25,8 +25,8 @@ from phantom.action_result import ActionResult
 from phantom.base_connector import BaseConnector
 
 import sumologic
+import sumologic_consts as consts
 import sumologic_parser
-from sumologic_consts import *
 
 
 class SumoLogicConnector(BaseConnector):
@@ -67,16 +67,16 @@ class SumoLogicConnector(BaseConnector):
         config = self.get_config()
 
         # Retrieve the needed parameters for the SumoLogic object
-        environment = config[SUMOLOGIC_JSON_ENVIRONMENT]
-        access_id = config[SUMOLOGIC_JSON_ACCESS_ID].encode("utf-8")
-        access_key = config[SUMOLOGIC_JSON_ACCESS_KEY]
+        environment = config[consts.SUMOLOGIC_JSON_ENVIRONMENT]
+        access_id = config[consts.SUMOLOGIC_JSON_ACCESS_ID].encode("utf-8")
+        access_key = config[consts.SUMOLOGIC_JSON_ACCESS_KEY]
         # collector_endpoint = SUMOLOGIC_COLLECTOR_ENDPOINT
 
         # Configure the endpoints to use based upon the environment set
         if environment == "us1":
-            api_endpoint = SUMOLOGIC_US1_API_ENDPOINT
+            api_endpoint = consts.SUMOLOGIC_US1_API_ENDPOINT
         else:
-            api_endpoint = SUMOLOGIC_OTHER_API_ENDPOINT.format(environment=environment)
+            api_endpoint = consts.SUMOLOGIC_OTHER_API_ENDPOINT.format(environment=environment)
 
         # Try to make the sumologic object
         try:
@@ -96,7 +96,7 @@ class SumoLogicConnector(BaseConnector):
                     cookieFile="/opt/phantom/apps/sumologic_8e235e70-57eb-4292-9b7c-6cc44847d837/cookies.txt",
                 )
         except Exception as e:
-            return self.set_status(phantom.APP_ERROR, SUMOLOGIC_ERR_CONNECTION_FAILED, e)
+            return self.set_status(phantom.APP_ERROR, consts.SUMOLOGIC_ERR_CONNECTION_FAILED, e)
 
         # Return success so that the other actions can be continued after they call connect
         return phantom.APP_SUCCESS
@@ -108,7 +108,7 @@ class SumoLogicConnector(BaseConnector):
         action_result = self.add_action_result(ActionResult(dict(param)))
 
         try:
-            search_id = quote(str(param[SUMOLOGIC_JSON_JOB_ID]), safe="")
+            search_id = quote(str(param[consts.SUMOLOGIC_JSON_JOB_ID]), safe="")
             self.save_progress(f"deleting search job: {search_id}")
             status = self._sumo.delete(f"/search/jobs/{search_id}")
             self.debug_print(f"Status: {status}")
@@ -129,7 +129,7 @@ class SumoLogicConnector(BaseConnector):
 
         action_result = self.add_action_result(ActionResult(dict(param)))
 
-        search_job = {"id": quote(str(param[SUMOLOGIC_JSON_JOB_ID]), safe="")}
+        search_job = {"id": quote(str(param[consts.SUMOLOGIC_JSON_JOB_ID]), safe="")}
         try:
             self.debug_print("searching job status")
             status = self._sumo.search_job_status(search_job)
@@ -141,7 +141,7 @@ class SumoLogicConnector(BaseConnector):
                 e,
             )
 
-        self.save_progress(SUMOLOGIC_PROG_POLLING_JOB)
+        self.save_progress(consts.SUMOLOGIC_PROG_POLLING_JOB)
 
         status = self._poll_job(status, search_job, action_result)
 
@@ -196,7 +196,7 @@ class SumoLogicConnector(BaseConnector):
                 return status
 
             # Don't want to be polling forever, so just succeed and give the actionable ID as a result
-            elif end and delay >= SUMOLOGIC_POLLING_TIME_LIMIT:
+            elif end and delay >= consts.SUMOLOGIC_POLLING_TIME_LIMIT:
                 action_result.set_summary({"search_id": search_job["id"]})
 
                 action_result.set_status(phantom.APP_SUCCESS)
@@ -214,9 +214,9 @@ class SumoLogicConnector(BaseConnector):
             return self.get_status()
 
         action_result = self.add_action_result(ActionResult(dict(param)))
-        search_string = param[SUMOLOGIC_JSON_QUERY]
-        from_time = param.get(SUMOLOGIC_JSON_FROM_TIME, self._five_days_ago())
-        to_time = param.get(SUMOLOGIC_JSON_TO_TIME, self._now())
+        search_string = param[consts.SUMOLOGIC_JSON_QUERY]
+        from_time = param.get(consts.SUMOLOGIC_JSON_FROM_TIME, self._five_days_ago())
+        to_time = param.get(consts.SUMOLOGIC_JSON_TO_TIME, self._now())
 
         # Convert to milliseconds if not already
         if from_time == 0 or to_time == 0:
@@ -227,9 +227,11 @@ class SumoLogicConnector(BaseConnector):
         from_time = self._to_milliseconds(int(from_time))
         to_time = self._to_milliseconds(int(to_time))
 
-        limit = param.get(SUMOLOGIC_JSON_LIMIT, SUMOLOGIC_JSON_DEFAULT_RESPONSE_LIMIT)
-        resp_type = param.get(SUMOLOGIC_JSON_TYPE, SUMOLOGIC_JSON_DEFAULT_RESPONSE_TYPE)
-        self.save_progress(SUMOLOGIC_PROG_CREATING_SEARCH_JOB)
+        limit = param.get(consts.SUMOLOGIC_JSON_LIMIT, consts.SUMOLOGIC_JSON_DEFAULT_RESPONSE_LIMIT)
+        resp_type = param.get(
+            consts.SUMOLOGIC_JSON_TYPE, consts.SUMOLOGIC_JSON_DEFAULT_RESPONSE_TYPE
+        )
+        self.save_progress(consts.SUMOLOGIC_PROG_CREATING_SEARCH_JOB)
 
         try:
             search_job = self._sumo.search_job(search_string, str(from_time), str(to_time))
@@ -242,7 +244,7 @@ class SumoLogicConnector(BaseConnector):
 
         status = self._sumo.search_job_status(search_job)
 
-        self.save_progress(SUMOLOGIC_PROG_POLLING_JOB)
+        self.save_progress(consts.SUMOLOGIC_PROG_POLLING_JOB)
 
         status = self._poll_job(status, search_job, action_result)
 
@@ -415,7 +417,7 @@ class SumoLogicConnector(BaseConnector):
         return phantom.APP_SUCCESS
 
     def _five_days_ago(self):
-        return int(time.mktime(time.localtime())) - SUMOLOGIC_FIVE_DAYS_IN_SECONDS
+        return int(time.mktime(time.localtime())) - consts.SUMOLOGIC_FIVE_DAYS_IN_SECONDS
 
     def _first_run_time(self):
         config = self.get_config()
