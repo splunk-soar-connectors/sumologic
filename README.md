@@ -4,7 +4,7 @@ Publisher: Splunk Community <br>
 Connector Version: 4.0.0 <br>
 Product Vendor: Sumo Logic <br>
 Product Name: Sumo Logic <br>
-Minimum Product Version: 5.4.0
+Minimum Product Version: 7.0.0
 
 This app integrates with the Sumo Logic cloud platform to implement investigative actions
 

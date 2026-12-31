@@ -11,9 +11,9 @@
     "product_name": "Sumo Logic",
     "product_vendor": "Sumo Logic",
     "product_version_regex": ".*",
-    "python_version": "3.9, 3.13",
+    "python_version": "3.13",
     "fips_compliant": false,
-    "min_phantom_version": "5.4.0",
+    "min_phantom_version": "7.0.0",
     "logo": "logo_sumologic.svg",
     "logo_dark": "logo_sumologic_dark.svg",
     "license": "Copyright (c) 2016-2026 Splunk Inc.",
@@ -671,14 +671,6 @@
             "versions": "EQ(*)"
         }
     ],
-    "pip39_dependencies": {
-        "wheel": [
-            {
-                "module": "sumologic_sdk",
-                "input_file": "wheels/py3/sumologic_sdk-0.1.9-py3-none-any.whl"
-            }
-        ]
-    },
     "pip313_dependencies": {
         "wheel": [
             {
