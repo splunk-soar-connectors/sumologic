@@ -1,4 +1,4 @@
-# File: sumologic_connector.py
+# This source file is sumologic_connector.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
@@ -70,7 +70,6 @@ class SumoLogicConnector(BaseConnector):
         environment = config[consts.SUMOLOGIC_JSON_ENVIRONMENT]
         access_id = config[consts.SUMOLOGIC_JSON_ACCESS_ID].encode("utf-8")
         access_key = config[consts.SUMOLOGIC_JSON_ACCESS_KEY]
-        # collector_endpoint = SUMOLOGIC_COLLECTOR_ENDPOINT
 
         # Configure the endpoints to use based upon the environment set
         if environment == "us1":

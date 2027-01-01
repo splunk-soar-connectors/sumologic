@@ -1,4 +1,4 @@
-# File: sumologic_consts.py
+# This source file is sumologic_consts.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #

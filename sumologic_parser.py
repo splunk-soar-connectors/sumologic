@@ -1,4 +1,4 @@
-# File: sumologic_parser.py
+# This source file is sumologic_parser.py.
 #
 # Copyright (c) 2016-2026 Splunk Inc.
 #
